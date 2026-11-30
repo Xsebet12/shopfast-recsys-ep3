@@ -1,0 +1,26 @@
+services:
+  api:
+    build: .
+    environment:
+      API_KEY: ${API_KEY:-dev-shopfast-key}
+      MODEL_PATH: /app/models/model.pkl
+      EVENT_QUEUE: ${EVENT_QUEUE:-file}
+      EVENT_FILE: /app/data/events.jsonl
+      SAGEMAKER_ENDPOINT: ${SAGEMAKER_ENDPOINT:-}
+      AWS_REGION: ${AWS_REGION:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/app/models
+      - ./data:/app/data
+
+  dashboard:
+    build: .
+    command: ["python", "-m", "streamlit", "run", "src/dashboard/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      API_URL: http://api:8000
+      API_KEY: ${API_KEY:-dev-shopfast-key}
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
